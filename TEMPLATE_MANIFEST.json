@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.2.1",
+  "template_name": "antigravity-native-research-harness",
+  "required": [
+    "AGENTS.md", "README.md", ".gitignore", ".python-version", "SOURCE_REVISION.json",
+    "requirements.txt", "requirements-runtime.txt", "requirements-runtime.lock", "requirements-analysis.lock",
+    "harness_runtime/**", "tests/**", ".agents/config/harness_config.yaml",
+    ".agents/docs/bootstrap.md", ".agents/docs/io_schemas.md", ".agents/docs/retry_lifecycle.md",
+    ".agents/docs/runtime_enforcement.md", ".agents/docs/system_architecture.md", ".agents/schemas/*.schema.json",
+    ".agents/skills/*/SKILL.md", ".agents/skills/*/references/*.md", ".agents/tests/**"
+  ],
+  "exclude": [
+    "venv/**", ".venv/**", "artifacts/**", "data/raw/**", "docs/audit_docs-legacy/**",
+    ".env*", "*.pkl", "*.joblib", ".session_contract_patch/**"
+  ],
+  "entry": {
+    "first": "agy --new-project",
+    "session": "agy",
+    "runtime_resume": "python -m harness_runtime resume --run-id <run_id>",
+    "runtime": "python -m harness_runtime",
+    "extensions": "python -m harness_runtime.extensions_cli"
+  }
+}

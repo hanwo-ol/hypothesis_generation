@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.harness/schemas/proposal_envelope.schema.json",
+  "title": "Antigravity Structured Output Envelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["structured_output"],
+  "properties": {
+    "structured_output": {"type": "object"},
+    "response": {"type": "string"}
+  }
+}

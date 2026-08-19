@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.harness/schemas/run_state.schema.json",
+  "title": "Harness Run State",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "status",
+    "current_state",
+    "created_at",
+    "updated_at",
+    "retry_counters",
+    "max_retries",
+    "artifact_root"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "run_id": {"$ref": "#/$defs/run_id"},
+    "status": {
+      "enum": ["running", "human_required", "completed", "halted"]
+    },
+    "current_state": {
+      "enum": [
+        "bootstrap",
+        "preprocessing",
+        "engineering",
+        "modeling",
+        "review",
+        "execution",
+        "critic",
+        "writer",
+        "human_in_the_loop",
+        "completed",
+        "halted"
+      ]
+    },
+    "created_at": {"type": "string", "format": "date-time"},
+    "updated_at": {"type": "string", "format": "date-time"},
+    "retry_counters": {"$ref": "#/$defs/retry_counters"},
+    "max_retries": {"$ref": "#/$defs/retry_counters"},
+    "artifact_root": {
+      "type": "string",
+      "pattern": "^artifacts/[A-Za-z0-9_-]+$"
+    },
+    "last_message_type": {"type": ["string", "null"]},
+    "last_checkpoint": {"type": ["string", "null"]},
+    "human_reason": {"type": ["string", "null"]},
+    "data_provenance": {"$ref": "#/$defs/data_provenance"}
+  },
+  "$defs": {
+    "run_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*_[0-9]{8}T[0-9]{6}Z_[a-f0-9]{8}$"
+    },
+    "retry_counters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code_review", "performance", "critic"],
+      "properties": {
+        "code_review": {"type": "integer", "minimum": 0},
+        "performance": {"type": "integer", "minimum": 0},
+        "critic": {"type": "integer", "minimum": 0}
+      }
+    },
+    "data_provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["raw_data_path", "target_column", "patient_id_column", "time_column"],
+      "properties": {
+        "raw_data_path": {"type": "string", "minLength": 1},
+        "target_column": {"type": "string", "minLength": 1},
+        "patient_id_column": {"type": "string", "minLength": 1},
+        "time_column": {"type": "string", "minLength": 1},
+        "split_manifest_path": {"type": ["string", "null"]}
+      }
+    }
+  }
+}

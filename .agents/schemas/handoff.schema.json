@@ -1,0 +1,347 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.harness/schemas/handoff.schema.json",
+  "title": "Harness Handoff Messages",
+  "oneOf": [
+    {"$ref": "#/$defs/bootstrap_request"},
+    {"$ref": "#/$defs/preprocessing_result"},
+    {"$ref": "#/$defs/engineering_result"},
+    {"$ref": "#/$defs/review_request"},
+    {"$ref": "#/$defs/review_result"},
+    {"$ref": "#/$defs/modeling_result"},
+    {"$ref": "#/$defs/critic_result"},
+    {"$ref": "#/$defs/critic_to_modeling"},
+    {"$ref": "#/$defs/modeling_to_engineering"},
+    {"$ref": "#/$defs/writer_result"},
+    {"$ref": "#/$defs/human_required"},
+    {"$ref": "#/$defs/error_result"}
+  ],
+  "$defs": {
+    "run_id": {
+      "type": "string",
+      "pattern": "^run_[0-9]{8}T[0-9]{6}Z_[a-f0-9]{8}$"
+    },
+    "envelope": {
+      "type": "object",
+      "required": ["schema_version", "message_type", "run_id", "iteration"],
+      "properties": {
+        "schema_version": {"const": "1.0.0"},
+        "message_type": {"type": "string"},
+        "run_id": {"$ref": "#/$defs/run_id"},
+        "iteration": {"type": "integer", "minimum": 0}
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["target_column", "patient_id_column", "time_column", "sampling_rate_hz"],
+      "properties": {
+        "target_column": {"type": "string", "minLength": 1},
+        "patient_id_column": {"type": "string", "minLength": 1},
+        "time_column": {"type": "string", "minLength": 1},
+        "sampling_rate_hz": {"type": "number", "exclusiveMinimum": 0}
+      }
+    },
+    "performance_metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["auc"],
+      "properties": {
+        "auc": {"type": "number", "minimum": 0, "maximum": 1},
+        "f1_score": {"type": "number", "minimum": 0, "maximum": 1}
+      }
+    },
+    "bootstrap_request": {
+      "allOf": [
+        {"$ref": "#/$defs/envelope"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "schema_version", "message_type", "run_id", "iteration",
+            "raw_data_path", "metadata", "target_disease"
+          ],
+          "properties": {
+            "schema_version": {"const": "1.0.0"},
+            "message_type": {"const": "bootstrap_request"},
+            "run_id": {"$ref": "#/$defs/run_id"},
+            "iteration": {"const": 0},
+            "raw_data_path": {"type": "string", "minLength": 1},
+            "metadata": {"$ref": "#/$defs/metadata"},
+            "target_disease": {"type": "string", "minLength": 1}
+          }
+        }
+      ]
+    },
+    "preprocessing_result": {
+      "allOf": [
+        {"$ref": "#/$defs/envelope"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "schema_version", "message_type", "run_id", "iteration", "status",
+            "missing_rate", "outliers_removed", "cleaned_data_path", "metadata"
+          ],
+          "properties": {
+            "schema_version": {"const": "1.0.0"},
+            "message_type": {"const": "preprocessing_result"},
+            "run_id": {"$ref": "#/$defs/run_id"},
+            "iteration": {"type": "integer", "minimum": 0},
+            "status": {"const": "success"},
+            "missing_rate": {"type": "number", "minimum": 0, "maximum": 1},
+            "outliers_removed": {"type": "integer", "minimum": 0},
+            "cleaned_data_path": {"type": "string", "minLength": 1},
+            "metadata": {"$ref": "#/$defs/metadata"}
+          }
+        }
+      ]
+    },
+    "engineering_result": {
+      "allOf": [
+        {"$ref": "#/$defs/envelope"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "schema_version", "message_type", "run_id", "iteration",
+            "feature_count", "window_size_seconds", "window_overlap_pct",
+            "engineered_data_path", "feature_manifest_path", "metadata"
+          ],
+          "properties": {
+            "schema_version": {"const": "1.0.0"},
+            "message_type": {"const": "engineering_result"},
+            "run_id": {"$ref": "#/$defs/run_id"},
+            "iteration": {"type": "integer", "minimum": 0},
+            "feature_count": {"type": "integer", "minimum": 1},
+            "window_size_seconds": {"type": "number", "exclusiveMinimum": 0},
+            "window_overlap_pct": {"type": "number", "minimum": 0, "exclusiveMaximum": 1},
+            "engineered_data_path": {"type": "string", "minLength": 1},
+            "feature_manifest_path": {"type": "string", "minLength": 1},
+            "metadata": {"$ref": "#/$defs/metadata"}
+          }
+        }
+      ]
+    },
+    "review_request": {
+      "allOf": [
+        {"$ref": "#/$defs/envelope"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["schema_version", "message_type", "run_id", "iteration", "script_content", "dependencies", "split_manifest_path"],
+          "properties": {
+            "schema_version": {"const": "1.0.0"},
+            "message_type": {"const": "review_request"},
+            "run_id": {"$ref": "#/$defs/run_id"},
+            "iteration": {"type": "integer", "minimum": 0},
+            "script_content": {"type": "string", "minLength": 1},
+            "dependencies": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+            "split_manifest_path": {"type": "string", "minLength": 1}
+          }
+        }
+      ]
+    },
+    "review_result": {
+      "allOf": [
+        {"$ref": "#/$defs/envelope"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["schema_version", "message_type", "run_id", "iteration", "approved", "leakage_detected", "feedback", "checks"],
+          "properties": {
+            "schema_version": {"const": "1.0.0"},
+            "message_type": {"const": "review_result"},
+            "run_id": {"$ref": "#/$defs/run_id"},
+            "iteration": {"type": "integer", "minimum": 0},
+            "approved": {"type": "boolean"},
+            "leakage_detected": {"type": "boolean"},
+            "feedback": {"type": "string"},
+            "checks": {
+              "type": "array",
+              "items": {"enum": ["fit_on_train_only", "group_isolation", "time_order", "overlap_purge", "target_exclusion"]},
+              "uniqueItems": true
+            }
+          }
+        }
+      ]
+    },
+    "modeling_result": {
+      "allOf": [
+        {"$ref": "#/$defs/envelope"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "schema_version", "message_type", "run_id", "iteration", "model_type",
+            "performance_metrics", "selected_features", "feature_importances", "model_path",
+            "validation_data_path", "target_column", "patient_id_column", "time_column",
+            "split_manifest_path", "analysis_unit", "inference_strategy"
+          ],
+          "properties": {
+            "schema_version": {"const": "1.0.0"},
+            "message_type": {"const": "modeling_result"},
+            "run_id": {"$ref": "#/$defs/run_id"},
+            "iteration": {"type": "integer", "minimum": 0},
+            "model_type": {"type": "string", "minLength": 1},
+            "performance_metrics": {"$ref": "#/$defs/performance_metrics"},
+            "selected_features": {"type": "array", "items": {"type": "string"}, "minItems": 1, "uniqueItems": true},
+            "feature_importances": {"type": "object", "additionalProperties": {"type": "number"}},
+            "model_path": {"type": "string", "minLength": 1},
+            "validation_data_path": {"type": "string", "minLength": 1},
+            "target_column": {"type": "string", "minLength": 1},
+            "patient_id_column": {"type": "string", "minLength": 1},
+            "time_column": {"type": "string", "minLength": 1},
+            "split_manifest_path": {"type": "string", "minLength": 1},
+            "analysis_unit": {"enum": ["patient", "session"]},
+            "inference_strategy": {"enum": ["held_out_validation", "nested_sample_splitting"]}
+          }
+        }
+      ]
+    },
+    "critic_result": {
+      "allOf": [
+        {"$ref": "#/$defs/envelope"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "schema_version", "message_type", "run_id", "iteration", "passed_biomarkers",
+            "rejected_biomarkers", "raw_pvalues", "corrected_pvalues", "test_methods",
+            "performance_metrics", "evidence_by_biomarker", "warnings"
+          ],
+          "properties": {
+            "schema_version": {"const": "1.0.0"},
+            "message_type": {"const": "critic_result"},
+            "run_id": {"$ref": "#/$defs/run_id"},
+            "iteration": {"type": "integer", "minimum": 0},
+            "passed_biomarkers": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+            "rejected_biomarkers": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+            "raw_pvalues": {"$ref": "#/$defs/pvalue_map"},
+            "corrected_pvalues": {"$ref": "#/$defs/pvalue_map"},
+            "test_methods": {"type": "object", "additionalProperties": {"type": "string"}},
+            "performance_metrics": {"$ref": "#/$defs/performance_metrics"},
+            "evidence_by_biomarker": {"type": "object", "additionalProperties": {"type": "array", "items": {"$ref": "#/$defs/literature_evidence"}}},
+            "warnings": {"type": "array", "items": {"type": "string"}}
+          }
+        }
+      ]
+    },
+    "critic_to_modeling": {
+      "allOf": [
+        {"$ref": "#/$defs/envelope"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["schema_version", "message_type", "run_id", "iteration", "rejected_biomarkers", "rejection_reasons", "attempted_features", "feature_penalties"],
+          "properties": {
+            "schema_version": {"const": "1.0.0"},
+            "message_type": {"const": "critic_to_modeling"},
+            "run_id": {"$ref": "#/$defs/run_id"},
+            "iteration": {"type": "integer", "minimum": 1},
+            "rejected_biomarkers": {"type": "array", "items": {"type": "string"}, "minItems": 1, "uniqueItems": true},
+            "rejection_reasons": {"type": "object", "additionalProperties": {"type": "string"}},
+            "attempted_features": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+            "feature_penalties": {"type": "object", "additionalProperties": {"type": "number", "minimum": 0}}
+          }
+        }
+      ]
+    },
+    "modeling_to_engineering": {
+      "allOf": [
+        {"$ref": "#/$defs/envelope"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["schema_version", "message_type", "run_id", "iteration", "current_auc", "target_min_auc", "feedback", "cleaned_data_path", "engineered_data_path", "attempted_strategies"],
+          "properties": {
+            "schema_version": {"const": "1.0.0"},
+            "message_type": {"const": "modeling_to_engineering"},
+            "run_id": {"$ref": "#/$defs/run_id"},
+            "iteration": {"type": "integer", "minimum": 1},
+            "current_auc": {"type": "number", "minimum": 0, "maximum": 1},
+            "target_min_auc": {"type": "number", "minimum": 0, "maximum": 1},
+            "feedback": {"type": "string", "minLength": 1},
+            "cleaned_data_path": {"type": "string", "minLength": 1},
+            "engineered_data_path": {"type": "string", "minLength": 1},
+            "attempted_strategies": {"type": "array", "items": {"type": "string"}, "uniqueItems": true}
+          }
+        }
+      ]
+    },
+    "writer_result": {
+      "allOf": [
+        {"$ref": "#/$defs/envelope"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["schema_version", "message_type", "run_id", "iteration", "report_path", "status"],
+          "properties": {
+            "schema_version": {"const": "1.0.0"},
+            "message_type": {"const": "writer_result"},
+            "run_id": {"$ref": "#/$defs/run_id"},
+            "iteration": {"type": "integer", "minimum": 0},
+            "report_path": {"type": "string", "minLength": 1},
+            "status": {"const": "completed"}
+          }
+        }
+      ]
+    },
+    "human_required": {
+      "allOf": [
+        {"$ref": "#/$defs/envelope"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["schema_version", "message_type", "run_id", "iteration", "reason_code", "message", "checkpoint", "allowed_actions"],
+          "properties": {
+            "schema_version": {"const": "1.0.0"},
+            "message_type": {"const": "human_required"},
+            "run_id": {"$ref": "#/$defs/run_id"},
+            "iteration": {"type": "integer", "minimum": 0},
+            "reason_code": {"enum": ["missing_input", "retry_exhausted", "phi_detected", "schema_invalid", "execution_failure"]},
+            "message": {"type": "string", "minLength": 1},
+            "checkpoint": {"type": ["string", "null"]},
+            "allowed_actions": {"type": "array", "items": {"enum": ["resume", "abort", "override_config", "provide_input"]}, "minItems": 1, "uniqueItems": true}
+          }
+        }
+      ]
+    },
+    "error_result": {
+      "allOf": [
+        {"$ref": "#/$defs/envelope"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["schema_version", "message_type", "run_id", "iteration", "error_code", "message", "retryable"],
+          "properties": {
+            "schema_version": {"const": "1.0.0"},
+            "message_type": {"const": "error_result"},
+            "run_id": {"$ref": "#/$defs/run_id"},
+            "iteration": {"type": "integer", "minimum": 0},
+            "error_code": {"type": "string", "minLength": 1},
+            "message": {"type": "string", "minLength": 1},
+            "retryable": {"type": "boolean"}
+          }
+        }
+      ]
+    },
+    "pvalue_map": {
+      "type": "object",
+      "additionalProperties": {"type": "number", "minimum": 0, "maximum": 1}
+    },
+    "literature_evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["identifier", "identifier_type", "independent_cohort", "effect_direction", "verified"],
+      "properties": {
+        "identifier": {"type": "string", "minLength": 1},
+        "identifier_type": {"enum": ["PMID", "DOI"]},
+        "independent_cohort": {"type": "boolean"},
+        "effect_direction": {"enum": ["positive", "negative", "null", "mixed"]},
+        "locator": {"type": ["string", "null"]},
+        "verified": {"type": "boolean"}
+      }
+    }
+  }
+}

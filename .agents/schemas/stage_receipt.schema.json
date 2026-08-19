@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.harness/schemas/stage_receipt.schema.json",
+  "title": "Validated Stage Receipt",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "receipt_id", "run_id", "sequence", "stage", "attempt",
+    "status", "started_at", "finished_at", "command", "exit_code",
+    "input_hashes", "output_hashes", "validators", "code_sha256"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "receipt_id": {"type": "string", "pattern": "^[A-Za-z0-9_-]+$"},
+    "run_id": {"type": "string", "pattern": "^[a-z][a-z0-9-]*_[0-9]{8}T[0-9]{6}Z_[a-f0-9]{8}$"},
+    "sequence": {"type": "integer", "minimum": 0},
+    "stage": {"enum": ["bootstrap", "preprocessing", "engineering", "review", "execution", "critic", "writer"]},
+    "attempt": {"type": "integer", "minimum": 1},
+    "status": {"enum": ["validated", "rejected", "failed"]},
+    "started_at": {"type": "string", "format": "date-time"},
+    "finished_at": {"type": "string", "format": "date-time"},
+    "command": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+    "exit_code": {"type": "integer"},
+    "input_hashes": {"type": "object", "additionalProperties": {"type": "string", "pattern": "^[a-f0-9]{64}$"}},
+    "output_hashes": {"type": "object", "minProperties": 1, "additionalProperties": {"type": "string", "pattern": "^[a-f0-9]{64}$"}},
+    "validators": {"type": "object", "minProperties": 1, "additionalProperties": {"type": "boolean"}},
+    "code_sha256": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"}
+  }
+}

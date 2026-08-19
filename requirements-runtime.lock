@@ -1,0 +1,11 @@
+# Fully pinned runtime closure captured from the validated Python 3.14.6 environment.
+attrs==26.1.0
+jsonschema==4.26.0
+jsonschema-specifications==2025.9.1
+numpy==2.5.2
+pandas==3.0.5
+python-dateutil==2.9.0.post0
+referencing==0.37.0
+rpds-py==2026.6.3
+six==1.17.0
+tzdata==2026.3

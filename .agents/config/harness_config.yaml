@@ -1,0 +1,45 @@
+# 하네스 중앙 설정 파일
+
+study:
+  target_disease: ""
+  random_seed: 42
+
+orchestration:
+  run_id_prefix: "run"
+  run_id_timestamp_format: "%Y%m%dT%H%M%SZ"
+  run_id_random_suffix_length: 8
+  schema_version: "1.0.0"
+
+thresholds:
+  missing_rate_halt: 0.50
+  min_auc: 0.80
+  significance_level: 0.05
+  max_retry_code_review: 3
+  max_retry_critic: 3
+  max_retry_performance: 2
+
+feature_engineering:
+  window_size_seconds: 5
+  window_overlap_pct: 0.50
+
+modeling:
+  cv_strategy: "group_time_series_split"
+  cv_folds: 5
+  split_unit: "patient"
+  purge_overlap_windows: true
+
+critic:
+  correction_switch_k: 10
+  min_literature_papers: 2
+  min_passed_biomarkers: 1
+  inference_strategy: "held_out_validation"
+
+preprocessing:
+  outlier_method: "zscore"
+  outlier_zscore_threshold: 3.0
+  outlier_iqr_multiplier: 1.5
+
+memory:
+  context_compression_trigger: 100000
+  chunk_size_tokens: 1024
+  chunk_overlap_tokens: 128

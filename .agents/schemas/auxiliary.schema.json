@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.harness/schemas/auxiliary.schema.json",
+  "title": "Harness Auxiliary Messages",
+  "oneOf": [
+    {"$ref": "#/$defs/memory_request"},
+    {"$ref": "#/$defs/memory_result"},
+    {"$ref": "#/$defs/decision_log_event"}
+  ],
+  "$defs": {
+    "run_id": {"type": "string", "minLength": 1},
+    "memory_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "message_type", "run_id", "iteration", "logs_to_compress", "current_token_count"],
+      "properties": {
+        "schema_version": {"const": "1.0.0"},
+        "message_type": {"const": "memory_request"},
+        "run_id": {"$ref": "#/$defs/run_id"},
+        "iteration": {"type": "integer", "minimum": 0},
+        "logs_to_compress": {"type": "string"},
+        "current_token_count": {"type": "integer", "minimum": 0}
+      }
+    },
+    "memory_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "message_type", "run_id", "iteration", "compressed_tokens", "summary_id", "vector_db_status"],
+      "properties": {
+        "schema_version": {"const": "1.0.0"},
+        "message_type": {"const": "memory_result"},
+        "run_id": {"$ref": "#/$defs/run_id"},
+        "iteration": {"type": "integer", "minimum": 0},
+        "compressed_tokens": {"type": "integer", "minimum": 0},
+        "summary_id": {"type": "string", "minLength": 1},
+        "vector_db_status": {"enum": ["updated", "unchanged", "failed"]}
+      }
+    },
+    "decision_log_event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "message_type", "run_id", "loop_id", "iteration", "source_agent", "decision", "reason", "timestamp"],
+      "properties": {
+        "schema_version": {"const": "1.0.0"},
+        "message_type": {"const": "decision_log_event"},
+        "run_id": {"$ref": "#/$defs/run_id"},
+        "loop_id": {"enum": ["code_review", "performance", "critic", "bootstrap", "execution"]},
+        "iteration": {"type": "integer", "minimum": 0},
+        "source_agent": {"type": "string", "minLength": 1},
+        "decision": {"enum": ["accepted", "rejected", "human_required", "halted"]},
+        "reason": {"type": "string", "minLength": 1},
+        "timestamp": {"type": "string", "format": "date-time"}
+      }
+    }
+  }
+}

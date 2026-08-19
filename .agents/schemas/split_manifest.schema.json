@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.harness/schemas/split_manifest.schema.json",
+  "title": "Patient and Time Split Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "run_id", "created_at", "strategy", "patient_id_column",
+    "time_column", "window_size_seconds", "window_overlap_pct", "purge_gap_seconds",
+    "partitions", "patient_sets_disjoint", "time_order_preserved", "boundary_windows_purged"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "run_id": {"type": "string", "minLength": 1},
+    "created_at": {"type": "string", "format": "date-time"},
+    "strategy": {"const": "group_time_series_split"},
+    "patient_id_column": {"type": "string", "minLength": 1},
+    "time_column": {"type": "string", "minLength": 1},
+    "window_size_seconds": {"type": "number", "exclusiveMinimum": 0},
+    "window_overlap_pct": {"type": "number", "minimum": 0, "exclusiveMaximum": 1},
+    "purge_gap_seconds": {"type": "number", "minimum": 0},
+    "partitions": {
+      "type": "array",
+      "minItems": 3,
+      "items": {"$ref": "#/$defs/partition"}
+    },
+    "patient_sets_disjoint": {"const": true},
+    "time_order_preserved": {"const": true},
+    "boundary_windows_purged": {"const": true}
+  },
+  "$defs": {
+    "partition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "purpose", "patient_id_hashes", "start_time", "end_time", "row_count"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "purpose": {"enum": ["discovery", "model_selection", "inference"]},
+        "patient_id_hashes": {"type": "array", "items": {"type": "string"}, "minItems": 1, "uniqueItems": true},
+        "start_time": {"type": "string", "format": "date-time"},
+        "end_time": {"type": "string", "format": "date-time"},
+        "row_count": {"type": "integer", "minimum": 1}
+      }
+    }
+  }
+}

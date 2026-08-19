@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.harness/schemas/human_required.schema.json",
+  "title": "Harness Human Required Result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "message_type", "run_id", "iteration", "reason_code", "message", "checkpoint", "allowed_actions"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "message_type": { "const": "human_required" },
+    "run_id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*_[0-9]{8}T[0-9]{6}Z_[a-f0-9]{8}$" },
+    "iteration": { "type": "integer", "minimum": 0 },
+    "reason_code": { "enum": ["missing_input", "retry_exhausted", "phi_detected", "schema_invalid", "execution_failure"] },
+    "message": { "type": "string", "minLength": 1 },
+    "checkpoint": { "type": ["string", "null"] },
+    "allowed_actions": {
+      "type": "array",
+      "items": { "enum": ["resume", "abort", "override_config", "provide_input"] },
+      "minItems": 1,
+      "uniqueItems": true
+    }
+  }
+}

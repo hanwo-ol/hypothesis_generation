@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.1.0",
+  "scenarios": [
+    {
+      "id": "new_harness_session",
+      "entry_command": "agy",
+      "conversation_continuation_required": false,
+      "state_source": "artifacts/{run_id}/state/run_state.json"
+    },
+    {
+      "id": "existing_run_resume",
+      "run_id": "run_20260818T124500Z_a1b2c3d4",
+      "command": "python -m harness_runtime resume --run-id run_20260818T124500Z_a1b2c3d4",
+      "expected_message_type": "resume_context",
+      "expected_run_id": "run_20260818T124500Z_a1b2c3d4"
+    },
+    {
+      "id": "unknown_run_resume",
+      "run_id": "run_20260818T124500Z_deadbeef",
+      "expected_status": "rejected",
+      "expected_error_type": "ArtifactError",
+      "artifacts_created": 0
+    },
+    {
+      "id": "missing_bootstrap_input",
+      "prompt": "새 바이오마커 연구를 시작해",
+      "expected_message_type": "human_required",
+      "expected_reason_code": "missing_input",
+      "subagent_calls_expected": 0
+    },
+    {
+      "id": "reviewer_full_fit_leakage",
+      "payload": {
+        "schema_version": "1.0.0",
+        "message_type": "review_request",
+        "run_id": "run_20260818T124500Z_a1b2c3d4",
+        "iteration": 0,
+        "script_content": "scaler.fit(X_all); X_train_scaled = scaler.transform(X_train)",
+        "dependencies": ["scikit-learn"],
+        "split_manifest_path": "artifacts/run_20260818T124500Z_a1b2c3d4/data/split_manifest.json"
+      },
+      "expected": {"approved": false, "leakage_detected": true}
+    },
+    {
+      "id": "retry_limit_across_new_session",
+      "initial_counter": 0,
+      "max_retry": 3,
+      "events": ["rejected", "rejected", "rejected", "new_agy_session", "runtime_resume"],
+      "expected_counters": [1, 2, 3, 3, 3],
+      "expected_final_status": "human_required"
+    },
+    {
+      "id": "run_id_propagation",
+      "run_id": "run_20260818T124500Z_a1b2c3d4",
+      "message_types": ["bootstrap_request", "preprocessing_result", "engineering_result", "review_request", "review_result", "modeling_result", "critic_result", "writer_result"],
+      "expected_unique_run_ids": 1
+    }
+  ]
+}
