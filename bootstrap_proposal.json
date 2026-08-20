@@ -1,0 +1,16 @@
+{
+  "structured_output": {
+    "schema_version": "1.0.0",
+    "message_type": "bootstrap_request",
+    "run_id": "run_20260819T233800Z_abcdef12",
+    "iteration": 0,
+    "raw_data_path": "C:/Users/USER/work/hanwool/artifacts/MG-VOG/MIL-VOG-Dataset/converted",
+    "metadata": {
+      "target_column": "target",
+      "patient_id_column": "patient_id",
+      "time_column": "Time(sec)",
+      "sampling_rate_hz": 120
+    },
+    "target_disease": "BPPV, VN, HC classification"
+  }
+}
